@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Compro Fest ’26 – Terms and conditions</title>
+<meta name="description" content="Terms, conditions and rules for registering for Compro Fest ’26.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080b4a">
+<link rel="icon" href="assets/img/emblem.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="flow" data-page="terms">
+<main id="app" tabindex="-1"></main>
+<noscript><div class="wrap"><div class="card" style="margin:24px 0">Please turn on JavaScript to use this page.</div></div></noscript>
+<script src="assets/common.js"></script>
+<script>
+
+(function(){
+if(S.rid&&S.app)resetReg();
+var open=regOpen();
+var h='<div class="wrap"><div class="page">'+stepper(0)+'<h1 style="font-size:2rem">Terms and conditions</h1><p>Please read these before you apply.</p>'+cdHTML(true)
+ +(open?'':'<div class="notice" role="alert">Registration closed on '+esc(CONFIG.deadlineText)+'. New applications are not accepted.</div>')
+ +'<div class="card"><div class="terms-g">'+TERMS.map(function(g){return '<h3>'+esc(g.h)+'</h3><ol class="terms">'+g.items.map(function(t){return '<li>'+esc(t)+'</li>'}).join("")+'</ol>'}).join("")+'</div>'
+ +'<label class="check" id="agreeBox"><input type="checkbox" id="agree"'+(S.terms?" checked":"")+'><span>I have read and agree to the terms and conditions.</span></label>'
+ +'<div class="row"><button class="btn pri" id="go" type="button">Continue to application</button><a class="btn alt" href="index.html" style="color:var(--ink)">Back to home</a></div>'
+ +'<p class="muted" style="margin:14px 0 0"><a class="dl-btn" href="'+CONFIG.brochure+'" download>Download the brochure (PDF)</a></p></div></div></div>';
+document.getElementById("app").innerHTML=h;startCountdown();
+var a=document.getElementById("agree"),box=document.getElementById("agreeBox");
+a.onchange=function(){S.terms=a.checked;save();box.classList.remove("bad")};
+document.getElementById("go").onclick=function(){
+ if(!open){toast("Registration closed on "+CONFIG.deadlineText+".","err");return}
+ if(!a.checked){box.classList.add("bad");toast("Please tick the box to agree to the terms and conditions.","err");a.focus();return}
+ go("register.html")};
+})();
+
+</script>
+</body>
+</html>

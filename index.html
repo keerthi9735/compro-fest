@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Compro Fest ’26 – Home</title>
+<meta name="description" content="Compro Fest ’26 inter-collegiate meet by the B.Com Professional Accounting department, Thiagarajar College, Madurai, on 30 December 2026. Register before 24 December 2026.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080b4a">
+<link rel="icon" href="assets/img/emblem.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="flow" data-page="home">
+<div id="splash" aria-hidden="true"><div class="sw s1"></div><div class="sw s2"></div><div class="sw s3"></div><div class="glow"></div>
+<img class="slogo" src="assets/img/fest-logo.png" alt=""><div class="stag">B.Com Professional Accounting</div><div class="load"><div class="bar"></div></div><div class="ltxt">Getting things ready…</div><button type="button" id="skip">Skip</button></div>
+<script>(function(){var s=document.getElementById("splash"),seen=false;try{seen=sessionStorage.getItem("cpf26splash")==="1"}catch(e){}
+var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function done(){if(!s)return;s.classList.add("out");document.body.classList.remove("lock");var x=s;s=null;setTimeout(function(){x.remove()},900);try{sessionStorage.setItem("cpf26splash","1")}catch(e){}}
+if(seen||rm){s.remove();s=null;return}
+document.body.classList.add("lock");document.getElementById("skip").onclick=done;setTimeout(done,4100)})();</script>
+<main id="app" tabindex="-1"></main>
+<noscript><div class="wrap"><div class="card" style="margin:24px 0">Please turn on JavaScript to use this page.</div></div></noscript>
+<script src="assets/common.js"></script>
+<script>
+
+(function(){
+var h='<section class="hero"><div class="wrap"><div>'
+ +'<h1>'+esc(CONFIG.event)+' registrations are open</h1>'
+ +'<p class="lead">The '+esc(CONFIG.dept)+' department fest at '+esc(CONFIG.college)+'. Register in four short steps.</p>'
+ +cdHTML(false)
+ +'<div class="row"><a class="btn" href="terms.html">Start registration</a><a class="btn alt" href="events.html">See all events</a><a class="btn alt dl-btn" href="'+CONFIG.brochure+'" download>Download brochure</a></div></div>'
+ +'<div class="logo-card"><img src="'+IMG+'fest-logo.png" alt="Compro Fest ’26"></div></div></section>'
+ +'<div class="wrap"><div class="facts"><div><small>Fest date</small><b>'+esc(CONFIG.date)+'</b></div><div><small>Last date to register</small><b>'+esc(CONFIG.deadlineText)+'</b></div><div><small>Registration fee</small><b>₹'+esc(CONFIG.fee)+' per participant</b></div></div>'
+ +'<section class="block"><h2>How registration works</h2><ol class="steps">'
+ +'<li><b>Read the terms</b><span>Accept them to continue.</span></li>'
+ +'<li><b>Fill the application</b><span>College details and participants for each event.</span></li>'
+ +'<li><b>Pay by QR</b><span>Scan, pay ₹'+esc(CONFIG.fee)+' per participant, note the transaction ID.</span></li>'
+ +'<li><b>Get confirmed</b><span>Enter the ID and receive your registration number.</span></li></ol>'
+ +'<div class="row" style="margin-bottom:56px"><a class="btn pri" href="terms.html">Register now</a></div></section></div>';
+document.getElementById("app").innerHTML=h;startCountdown();
+})();
+
+</script>
+</body>
+</html>

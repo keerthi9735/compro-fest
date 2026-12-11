@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Compro Fest ’26 – Payment</title>
+<meta name="description" content="Pay the Compro Fest ’26 registration fee by UPI QR code and enter the transaction ID.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080b4a">
+<link rel="icon" href="assets/img/emblem.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body class="flow" data-page="payment">
+<main id="app" tabindex="-1"></main>
+<noscript><div class="wrap"><div class="card" style="margin:24px 0">Please turn on JavaScript to use this page.</div></div></noscript>
+<script src="assets/common.js"></script>
+<script>
+(function(){
+ if(!S.terms||!S.app){flash(S.terms?"Please fill in the registration form first.":"Please read and accept the terms and conditions first.","err");go(S.terms?"register.html":"terms.html");return}
+ if(S.rid){go("success.html");return}
+ var a=S.app,due=amountDue();
+ function upiLink(){return "upi://pay?pa="+encodeURIComponent(CONFIG.upiId)+"&pn="+encodeURIComponent(CONFIG.payee)+"&am="+(Number(due).toFixed(2))+"&cu=INR&tn="+encodeURIComponent(CONFIG.event+" registration")}
+ document.getElementById("app").innerHTML='<div class="wrap"><div class="page">'+stepper(2)+'<h1 style="font-size:2rem">Registration payment</h1>'
+  +'<div class="card" style="margin-bottom:16px"><div class="pay"><div class="qr" id="qr" aria-label="UPI payment QR code"></div><div>'
+  +'<p style="margin:0;color:var(--muted)">Amount to pay</p><div class="amount">₹'+esc(due)+'</div><p style="color:var(--muted);margin:-4px 0 12px">₹'+esc(CONFIG.fee)+' × '+esc(a.total)+' participants</p>'
+  +'<p>Scan the QR code with any UPI app and pay the exact amount. On a phone, you can also open your UPI app directly.</p>'
+  +'<a class="btn pri" id="payupi" href="'+esc(upiLink())+'" style="display:inline-flex;align-items:center;justify-content:center;margin:8px 0 12px;text-decoration:none">Open UPI App · Pay ₹'+esc(Number(due).toFixed(2))+'</a>'
+  +'<div class="upi"><span>UPI ID</span><code id="upiid">'+esc(CONFIG.upiId)+'</code><button class="btn alt" style="color:var(--ink);padding:6px 12px;min-height:40px" id="copy" type="button">Copy</button></div></div></div></div>'
+  +'<div class="card" style="margin-bottom:16px"><h3>Your application</h3>'+summary(a)+'</div>'
+  +'<form class="card" id="t" novalidate><h3>After you pay</h3><p style="color:var(--muted)">Enter the UTR / transaction reference shown in your UPI app. Your college and participant details will be sent to the organisers only when you press Complete registration below.</p><div class="field"><label for="txn">Transaction ID (UTR / UPI reference)</label><input id="txn" maxlength="22" autocomplete="off" autocapitalize="characters" value="'+esc(S.txn)+'"><small>Find it in your UPI app under payment details. Usually 12 digits.</small></div>'
+  +'<div class="row"><button class="btn pri" type="submit">Complete registration</button><a class="btn alt" href="register.html" style="color:var(--ink)">Edit application</a></div><p id="submitStatus" role="status" aria-live="polite"></p></form></div></div>';
+ var q=document.getElementById("qr");
+ if(CONFIG.qrImage){q.innerHTML='<img width="220" height="220" alt="Payment QR" src="'+esc(CONFIG.qrImage)+'">'}
+ else if(window.QRCode){new QRCode(q,{text:upiLink(),width:220,height:220,correctLevel:QRCode.CorrectLevel.M})}
+ else{q.textContent="QR could not load. Pay to the UPI ID shown.";toast("The QR code could not load. Pay to the UPI ID shown instead.","err")}
+ document.getElementById("copy").onclick=function(){try{navigator.clipboard.writeText(CONFIG.upiId).then(function(){toast("UPI ID copied.","ok")},function(){toast("Could not copy. Select the UPI ID and copy it.","err")})}catch(e){toast("Could not copy. Select the UPI ID and copy it.","err")}};
+ var f=document.getElementById("t"),tx=document.getElementById("txn");
+ tx.oninput=function(){tx.classList.remove("bad")};
+ f.onsubmit=function(e){e.preventDefault();if(f.dataset.busy)return;var v=tx.value.trim().toUpperCase();
+  if(!/^[A-Z0-9]{10,22}$/.test(v)){tx.classList.add("bad");tx.focus();toast(v?"The transaction ID must be 10 to 22 letters or digits, exactly as your UPI app shows it.":"Enter the transaction ID from your UPI payment.","err");return}
+  if(!regOpen()){toast("Registration closed on "+CONFIG.deadlineText+".","err");return}
+  if(!CONFIG.sheetUrl){toast("Registration service is not configured. Please contact the organisers.","err");return}
+  f.dataset.busy="1";var btn=f.querySelector('button[type="submit"]');btn.disabled=true;btn.textContent="Submitting…";
+  var status=document.getElementById("submitStatus");status.textContent="Submitting your college, participant, event and payment details…";
+  var payload={action:"completeRegistration",college:{collegeName:a.college,officialAddress:a.address,officialEmail:a.email,departmentName:a.dept,representativeName:a.repName,representativeContact:a.repPhone,staffEscortName:a.escortName,staffEscortContact:a.escortPhone},events:a.events.map(function(ev){return{eventId:eventIdFor(ev.n),participants:ev.participants.map(function(p){return{studentName:p.name,registerNumber:p.reg,contactNumber:p.phone}})}}),payment:{amountPayable:Number(due),amountPaid:Number(due),paymentMethod:"UPI",upiId:CONFIG.upiId,utrNumber:v,transactionDate:new Date().toISOString()}};
+  fetch(CONFIG.sheetUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}).then(function(res){return res.text().then(function(t){var data;try{data=JSON.parse(t)}catch(err){throw new Error("The registration server returned an unreadable response.")};if(!res.ok||!data.success)throw new Error(data.error||"Registration could not be submitted.");return data})}).then(function(data){var result=data.data||{};if(!result.collegeId)throw new Error("The server did not return a College ID. Please contact the organisers before retrying.");S.txn=v;S.rid=result.collegeId;S.collegeId=result.collegeId;S.paymentId=result.paymentId||"";S.participantIds=result.participantIds||[];S.registrationResult=result;S.synced=true;save();go("success.html")}).catch(function(err){f.dataset.busy="";btn.disabled=false;btn.textContent="Complete registration";status.textContent=err.message||"Could not submit. Please try again.";toast(status.textContent,"err")})
+ };
+ function eventIdFor(name){var map={"A Silent Bond (Photography)":"EVT-01","Venture Vogue (Corporate Walk)":"EVT-02","BIZVERSE (Business Quiz)":"EVT-03","Vanguard (Best Manager)":"EVT-04","Cine Comverse (Short Film)":"EVT-05","Cold Craft (Fireless Cooking)":"EVT-06","Shark Tank (Presentation)":"EVT-07","Clash of Spotlight (Fusion Dance)":"EVT-08"};if(!map[name])throw new Error("Unknown event: "+name);return map[name]}
+})();
+</script>
+</body>
+</html>

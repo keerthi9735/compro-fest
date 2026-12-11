@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Compro Fest ’26 – Registration successful</title>
+<meta name="description" content="Your Compro Fest ’26 registration is complete.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080b4a">
+<link rel="icon" href="assets/img/emblem.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="flow" data-page="success">
+<main id="app" tabindex="-1"></main>
+<noscript><div class="wrap"><div class="card" style="margin:24px 0">Please turn on JavaScript to use this page.</div></div></noscript>
+<script src="assets/common.js"></script>
+<script>
+(function(){
+ if(!(S.rid&&S.app&&S.registrationResult)){flash("Complete registration submission first.","err");go(S.app?"payment.html":(S.terms?"register.html":"terms.html"));return}
+ var a=S.app,due=amountDue(),result=S.registrationResult;
+ var msg="Hi, I have registered for "+CONFIG.event+".\nCollege ID: "+S.rid+"\nCollege: "+a.college+"\nStudent rep.: "+a.repName+" ("+a.repPhone+")\nEvents: "+a.events.length+"\nTotal participants: "+a.total+"\nAmount: Rs "+due+"\nTransaction ID: "+S.txn;
+ var wa=CONFIG.whatsapp?'<a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/'+encodeURIComponent(CONFIG.whatsapp)+'?text='+encodeURIComponent(msg)+'">Send details to organisers on WhatsApp</a>':'';
+ document.getElementById("app").innerHTML='<div class="wrap"><div class="page">'+stepper(4)+'<div class="card center"><div class="tick" aria-hidden="true"><svg viewBox="0 0 52 52" width="40" height="40"><path class="ck" d="M14 27l8 8 16-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h1 style="font-size:2rem">Registration submitted</h1>'
+  +'<p>Thank you, '+esc(a.repName)+'. Your registration details and payment transaction reference have been saved to the organisers’ system.</p><p style="margin:0;color:var(--muted)">College ID</p><div class="rid">'+esc(result.collegeId||S.rid)+'</div>'
+  +'<dl class="sum" style="text-align:left;max-width:420px;margin:20px auto"><dt>College</dt><dd>'+esc(a.college)+'</dd><dt>Events ('+a.events.length+')</dt><dd>'+esc(a.events.map(function(e){return e.n}).join(", "))+'</dd><dt>Total participants</dt><dd>'+esc(a.total)+'</dd><dt>Participant IDs generated</dt><dd>'+esc((result.participantIds||[]).length)+'</dd><dt>Payment ID</dt><dd>'+esc(result.paymentId||S.paymentId)+'</dd><dt>Transaction ID</dt><dd>'+esc(S.txn)+'</dd><dt>Amount</dt><dd>₹'+esc(due)+'</dd><dt>Confirmation sent to</dt><dd>'+esc(a.email)+'</dd></dl>'
+  +'<p style="color:var(--muted)">Payment status: PENDING VERIFICATION. Organisers will verify the UTR against the amount received before confirming your registration. Please report on or before 8:00 a.m. on '+esc(CONFIG.date)+' with your college ID cards.</p>'
+  +'<div class="row" style="justify-content:center">'+wa+'<a class="btn alt dl-btn" href="'+esc(CONFIG.brochure)+'" download style="color:var(--ink)">Download brochure</a><a class="btn alt" href="index.html" style="color:var(--ink)" id="done">Back to home</a></div></div></div></div>';
+ function confetti(){if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;var box=document.createElement("div");box.className="cfbox";var c=["#f5b21b","#ffd666","#7b3ff2","#2f6bff","#fff","#5fe0b0"];
+  for(var k=0;k<36;k++){var s=document.createElement("span");s.className="cf";s.style.left=Math.random()*100+"%";s.style.background=c[k%c.length];s.style.setProperty("--x",(Math.random()*160-80)+"px");s.style.animationDuration=(2.4+Math.random()*1.6)+"s";s.style.animationDelay=(Math.random()*.6)+"s";box.appendChild(s)}
+  document.body.appendChild(box);setTimeout(function(){box.remove()},5000)}
+ confetti();toast("Registration submitted. Your College ID is "+S.rid+".","ok");
+ document.getElementById("done").onclick=function(){resetReg()};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Compro Fest ’26 – Registration form</title>
+<meta name="description" content="Registration form for colleges: college details, events and participants for Compro Fest ’26.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080b4a">
+<link rel="icon" href="assets/img/emblem.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="flow" data-page="register">
+<main id="app" tabindex="-1"></main>
+<noscript><div class="wrap"><div class="card" style="margin:24px 0">Please turn on JavaScript to use this page.</div></div></noscript>
+<script src="assets/common.js"></script>
+<script>
+
+(function(){
+if(!S.terms){flash("Please read and accept the terms and conditions first.","err");go("terms.html");return}
+if(S.rid&&S.app){go("success.html");return}
+var app=document.getElementById("app");
+function star(){return '<span class="req" aria-hidden="true">*</span>'}
+if(!regOpen()){
+ app.innerHTML='<div class="wrap"><div class="page">'+stepper(1)+'<h1 style="font-size:2rem">Registration form</h1>'+cdHTML(true)+'<div class="notice" role="alert">Registration closed on '+esc(CONFIG.deadlineText)+'. New applications are not accepted.</div><a class="btn alt" href="index.html" style="color:var(--ink)">Back to home</a></div></div>';
+ startCountdown();toast("Registration closed on "+CONFIG.deadlineText+".","err");return}
+
+var D=S.draft||{f:{},sel:{},agree:false,manual:false};if(!D.f)D.f={};if(!D.sel)D.sel={};
+if(S.pick){EVENTS.forEach(function(e){if(e.n===S.pick){var s=D.sel[e.n];if(s)s.on=true;else D.sel[e.n]={on:true,count:lim(e)[0],p:[]}}});S.pick=""}
+var FIELDS=["college","address","email","dept","repName","repPhone","escortName","escortPhone","total"];
+var PHONE='inputmode="numeric" maxlength="10" autocomplete="off"';
+function picked(){return EVENTS.filter(function(e){return D.sel[e.n]&&D.sel[e.n].on})}
+function countP(){var n=0;picked().forEach(function(e){n+=D.sel[e.n].count});return n}
+function regOf(q){return((q&&q.reg)||"").trim().toUpperCase()}
+function tf(id,label,type,extra,hint){var v=D.f[id]||"";
+ return '<div class="field"><label for="'+id+'">'+label+star()+'</label><input id="'+id+'" name="'+id+'" type="'+type+'" value="'+esc(v)+'" '+(extra||"")+'>'+(hint?'<small>'+hint+'</small>':"")+'</div>'}
+function pin(i,p,k,type,v,ph,extra){return '<div class="field"><input class="pin" type="'+type+'" data-i="'+i+'" data-p="'+p+'" data-k="'+k+'" value="'+esc(v||"")+'" placeholder="'+ph+'" aria-label="'+esc(ph+" – participant "+(p+1)+", "+EVENTS[i].n)+'" '+extra+'></div>'}
+function panel(i){var e=EVENTS[i],L=lim(e),s=D.sel[e.n],h='<h4>'+esc(e.n)+' Participants</h4>';
+ if(L[0]!==L[1]){h+='<div class="field"><label for="cnt'+i+'">Number of participants</label><select id="cnt'+i+'" class="evcnt" data-i="'+i+'">';for(var c=L[0];c<=L[1];c++)h+='<option value="'+c+'"'+(c===s.count?" selected":"")+'>'+c+'</option>';h+='</select></div>'}
+ for(var p=0;p<s.count;p++){var q=s.p[p]||(s.p[p]={name:"",reg:"",phone:""});
+  h+='<div class="pbox"><h5>Participant '+(p+1)+'</h5>'
+  +pin(i,p,"name","text",q.name,"Name with Initial",'autocomplete="off" autocapitalize="characters"')
+  +pin(i,p,"reg","text",q.reg,"Register Number",'autocomplete="off" autocapitalize="characters"')
+  +pin(i,p,"phone","tel",q.phone,"Contact Number",PHONE)+'</div>'}
+ return h}
+function evBlock(i){var e=EVENTS[i],L=lim(e),s=D.sel[e.n],on=!!(s&&s.on);
+ if(s&&s.count<L[0])s.count=L[0];
+ return '<div class="evsel'+(on?" on":"")+'"><label class="evhead"><input type="checkbox" class="evchk" data-i="'+i+'"'+(on?" checked":"")+'><span><b>'+(i+1)+'. '+esc(e.n)+'</b> <em>– '+limText(L)+'</em></span></label><div class="evpanel" id="evp'+i+'"'+(on?"":" hidden")+'>'+(on?panel(i):"")+'</div></div>'}
+function termsModal(){return '<div class="detail-modal" id="termsModal" aria-hidden="true"><section class="detail-dialog" role="dialog" aria-modal="true" aria-labelledby="termsT"><div class="detail-head"><div><h2 id="termsT">Terms and conditions</h2></div><button type="button" class="detail-close" id="closeTerms" aria-label="Close">×</button></div><div class="terms-g" style="margin-top:16px">'
+ +TERMS.map(function(g){return '<h3>'+esc(g.h)+'</h3><ol class="terms">'+g.items.map(function(t){return '<li>'+esc(t)+'</li>'}).join("")+'</ol>'}).join("")+'</div></section></div>'}
+
+app.innerHTML='<div class="wrap"><div class="page">'+stepper(1)+'<h1 style="font-size:2rem">Registration form</h1>'+cdHTML(true)+'<p>Fields marked '+star()+' are required. Fee: ₹'+esc(CONFIG.fee)+' per participant.</p><form class="card" id="f" novalidate>'
+ +'<h3 class="sec">College details</h3>'
+ +tf("college","Name of the College","text",'autocomplete="organization"')
+ +tf("address","Official Address","text",'autocomplete="street-address"')
+ +tf("email","Official E-mail Address","email",'autocomplete="email" inputmode="email"')
+ +tf("dept","Name of the Department","text",'autocomplete="off"')
+ +tf("repName","Name of the Student Representative","text",'autocomplete="off"')
+ +tf("repPhone","Contact Number of the Student Representative","tel",PHONE)
+ +tf("escortName","Name of the Staff Escort","text",'autocomplete="off"')
+ +tf("escortPhone","Contact Number of the Staff Escort","tel",PHONE)
+ +tf("total","Total No. of Participants","number",'min="1" max="200" step="1" inputmode="numeric"','Filled in from the participants you add below. It must match them. Entered so far: <b id="uc">0</b>')
+ +'<h3 class="sec">Events</h3><p>Every event is optional, but your college must register for at least <b>'+MIN_EVENTS+'</b> events. A student can take part in only one event. Tick an event to add its participants.</p>'
+ +EVENTS.map(function(e,i){return evBlock(i)}).join("")
+ +'<div class="evstatus" id="evs" role="status"></div>'
+ +'<label class="check" id="agreeBox"><input type="checkbox" id="agree"'+(D.agree?" checked":"")+'><span>We agree to the <button type="button" class="linkbtn" id="readT">terms and conditions</button> of '+esc(CONFIG.event)+'.'+star()+'</span></label>'
+ +'<div class="row"><button class="btn pri" type="submit">Continue to payment</button><a class="btn alt" href="terms.html" style="color:var(--ink)">Back</a></div></form></div></div>'+termsModal();
+startCountdown();
+var f=document.getElementById("f");
+function persist(){S.draft=D;save()}
+function status(){var n=picked().length,el=document.getElementById("evs"),ok=n>=MIN_EVENTS,c=countP();
+ el.className="evstatus"+(ok?" ok":"");
+ el.textContent="Events selected: "+n+(ok?" – minimum of "+MIN_EVENTS+" met":" – "+(MIN_EVENTS-n)+" more needed (minimum "+MIN_EVENTS+")")+" · Participants: "+c;
+ document.getElementById("uc").textContent=c;
+ if(!D.manual){f.elements.total.value=c?String(c):"";D.f.total=c?String(c):""}}
+status();
+function clearBad(t){t.classList.remove("bad");t.removeAttribute("aria-invalid")}
+f.addEventListener("input",function(ev){var t=ev.target;clearBad(t);
+ if(t.classList.contains("pin")){var k=t.dataset.k,v=t.value,s=D.sel[EVENTS[+t.dataset.i].n],pos=t.selectionStart;
+  if(k==="name")v=v.toUpperCase();else if(k==="reg")v=v.toUpperCase().replace(/\s+/g,"");else v=v.replace(/\D/g,"").slice(0,10);
+  if(v!==t.value){t.value=v;try{t.setSelectionRange(pos,pos)}catch(x){}}
+  s.p[+t.dataset.p][k]=v}
+ else if(FIELDS.indexOf(t.id)>-1){var w=t.value;
+  if(t.id==="repPhone"||t.id==="escortPhone"){w=w.replace(/\D/g,"").slice(0,10);if(w!==t.value)t.value=w}
+  if(t.id==="total")D.manual=w!=="";
+  D.f[t.id]=w}
+ else if(t.id==="agree"){D.agree=t.checked;document.getElementById("agreeBox").classList.remove("bad")}
+ persist();status()});
+f.addEventListener("change",function(ev){var t=ev.target;
+ if(t.classList.contains("evchk")){var i=+t.dataset.i,e=EVENTS[i],L=lim(e),s=D.sel[e.n]||(D.sel[e.n]={on:false,count:L[0],p:[]}),pn=document.getElementById("evp"+i);
+  s.on=t.checked;t.closest(".evsel").classList.toggle("on",s.on);
+  if(s.on){pn.innerHTML=panel(i);pn.hidden=false}else{pn.innerHTML="";pn.hidden=true}}
+ else if(t.classList.contains("evcnt")){var j=+t.dataset.i;D.sel[EVENTS[j].n].count=+t.value;document.getElementById("evp"+j).innerHTML=panel(j)}
+ else if(t.classList.contains("pin")&&t.dataset.k==="reg"&&t.value){
+  var me=EVENTS[+t.dataset.i].n,r=t.value.toUpperCase();
+  picked().forEach(function(e){var s=D.sel[e.n];for(var x=0;x<s.count;x++){if(regOf(s.p[x])===r&&!(e.n===me&&x===+t.dataset.p)){t.classList.add("bad");toast("Register number "+r+" is already added in "+e.n+(e.n===me?" (participant "+(x+1)+")":"")+". A student can take part in only one event.","err")}}})}
+ persist();status()});
+var tm=document.getElementById("termsModal"),rt=document.getElementById("readT"),ct=document.getElementById("closeTerms");
+function closeT(){tm.classList.remove("open");tm.setAttribute("aria-hidden","true");document.body.style.overflow="";rt.focus()}
+rt.onclick=function(){tm.classList.add("open");tm.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";ct.focus()};
+ct.onclick=closeT;tm.onclick=function(ev){if(ev.target===tm)closeT()};tm.onkeydown=function(ev){if(ev.key==="Escape")closeT()};
+
+function pinEl(i,p,k){return f.querySelector('.pin[data-i="'+i+'"][data-p="'+p+'"][data-k="'+k+'"]')}
+function validate(){
+ var errs=[],phoneRe=/^[6-9][0-9]{9}$/;
+ function bad(el,msg){errs.push({el:el,msg:msg})}
+ function val(id){return f.elements[id].value.trim()}
+ if(!regOpen())bad(null,"Registration closed on "+CONFIG.deadlineText+".");
+ if(val("college").length<3)bad(f.elements.college,"Enter the name of the college.");
+ if(val("address").length<5)bad(f.elements.address,"Enter the official address of the college.");
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val("email")))bad(f.elements.email,"Enter a valid official e-mail address.");
+ if(val("dept").length<2)bad(f.elements.dept,"Enter the name of the department.");
+ if(val("repName").length<2)bad(f.elements.repName,"Enter the name of the student representative.");
+ if(!phoneRe.test(val("repPhone")))bad(f.elements.repPhone,"Enter a valid 10-digit contact number for the student representative.");
+ if(val("escortName").length<2)bad(f.elements.escortName,"Enter the name of the staff escort.");
+ if(!phoneRe.test(val("escortPhone")))bad(f.elements.escortPhone,"Enter a valid 10-digit contact number for the staff escort.");
+ var total=Number(val("total")),totalOk=val("total")!==""&&total>=1&&total===Math.floor(total);
+ if(!totalOk)bad(f.elements.total,"Enter the Total No. of Participants as a whole number.");
+ var ps=picked();
+ if(ps.length<MIN_EVENTS)bad(document.getElementById("evs"),"Your college must register for at least "+MIN_EVENTS+" events. You have selected "+ps.length+".");
+ var seen={},n=0;
+ ps.forEach(function(e){var i=EVENTS.indexOf(e),s=D.sel[e.n];
+  for(var p=0;p<s.count;p++){n++;var q=s.p[p]||{},who="participant "+(p+1)+" in "+e.n;
+   if((q.name||"").trim().length<2)bad(pinEl(i,p,"name"),"Enter the name of "+who+".");
+   var r=regOf(q);
+   if(!r)bad(pinEl(i,p,"reg"),"Enter the register number of "+who+".");
+   else if(seen[r])bad(pinEl(i,p,"reg"),"Register number "+r+" is already added in "+seen[r]+". A student can take part in only one event.");
+   else seen[r]=e.n;
+   if(!phoneRe.test(q.phone||""))bad(pinEl(i,p,"phone"),"Enter a valid 10-digit contact number for "+who+".")}});
+ if(totalOk&&n>0&&total!==n)bad(f.elements.total,"Total No. of Participants is "+total+", but you have added "+n+" participants in the events.");
+ if(!document.getElementById("agree").checked)bad(document.getElementById("agree"),"Please tick the box to agree to the terms and conditions.");
+ errs.sort(function(a,b){if(!a.el)return -1;if(!b.el)return 1;return a.el.compareDocumentPosition(b.el)&4?-1:1});
+ return errs}
+f.onsubmit=function(e){e.preventDefault();
+ f.querySelectorAll(".bad").forEach(function(x){x.classList.remove("bad");x.removeAttribute("aria-invalid")});
+ var errs=validate();
+ if(errs.length){
+  errs.forEach(function(x){if(!x.el)return;if(x.el.id==="agree")document.getElementById("agreeBox").classList.add("bad");else if(x.el.id==="evs")x.el.classList.add("bad");else{x.el.classList.add("bad");x.el.setAttribute("aria-invalid","true")}});
+  toast(errs[0].msg+(errs.length>1?"  (+"+(errs.length-1)+" more to fix)":""),"err");
+  var first=errs.filter(function(x){return x.el})[0];
+  if(first){first.el.scrollIntoView({block:"center",behavior:"smooth"});if(/^(INPUT|SELECT)$/.test(first.el.tagName))try{first.el.focus({preventScroll:true})}catch(x){}}
+  return}
+ var d={};["college","address","email","dept","repName","repPhone","escortName","escortPhone"].forEach(function(k){d[k]=f.elements[k].value.trim()});
+ d.total=+f.elements.total.value;
+ d.events=picked().map(function(x){var s=D.sel[x.n];return{n:x.n,participants:s.p.slice(0,s.count).map(function(q){return{name:q.name.trim().toUpperCase(),reg:regOf(q),phone:q.phone}})}});
+ S.app=d;persist();go("payment.html")};
+})();
+
+</script>
+</body>
+</html>
