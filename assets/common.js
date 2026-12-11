@@ -22,7 +22,7 @@ var CONFIG = {
 
   // Replace with your actual Render backend endpoint.
   // Never put your API key here.
-  sheetUrl: "https://YOUR-COMPRO-FEST-BACKEND.onrender.com/api/compro/complete-registration",
+  sheetUrl: "https://compro-fest.onrender.com/api/compro/complete-registration",
 
   brochure: "assets/COMPRO_FEST_26_Brochure_FINAL.pdf"
 };
