@@ -399,7 +399,15 @@ app.post(
 
 
       // Read Apps Script response
+      console.log('========== APPS SCRIPT RESPONSE ==========');
+      console.log('HTTP Status:', upstreamResponse.status);
+      console.log('Final URL:', upstreamResponse.url);
+      console.log('Redirected:', upstreamResponse.redirected);
+      console.log('Content-Type:', upstreamResponse.headers.get('content-type'));
+      
       const responseText = await upstreamResponse.text();
+      console.log('Response Preview:', responseText.slice(0, 1000));
+      console.log('==========================================');
 
       let result;
 
